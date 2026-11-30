@@ -4,6 +4,16 @@ Kunde: Flexisticker (Michael), Kommunikation auf **Deutsch, Du-Form**. Gleicher 
 Arbeitsweise siehe dort: Pläne erst erklären, bei „leg los“ ohne Rückfragen bauen; am Ende kurz: was gebaut, wie bedienen, was offen;
 Docker-Update in Unraid erwähnen. **Keine Zugangsdaten und keine echten Verbrauchsdaten ins Repo – das Repo ist öffentlich.**
 
+**Regel (Kundenvorgabe 30.11.2026, gilt für alle Projekte): Sicherheits-Checkliste bei jeder Änderung mitdenken** – neue Routen/Funktionen
+vor dem Ausliefern gegen diese 20 Punkte prüfen: Auth nicht nur in Middleware/Frontend (Pfad-Tricks), keine internen Dateien ausliefern
+(.git, .env, data, .map), Datei-/Upload-Ordner nur mit Auth, Preise/Rollen/IDs nie vom Client übernehmen, Login/Codes mit Fehlversuch-Sperre,
+keine offenen DB-/Admin-Ports, Fremdskripte mit fester Version + CSP/kein innerHTML mit Fremddaten, kostenpflichtige Aufrufe (KI, fal, Mail, SMS)
+nur mit Auth + Limit, Fremdtext in KI-Prompts als Daten behandeln (KI-Ausgabe nie ungeprüft in Shell/Pfade/HTML), starke Zufalls-Tokens
+(crypto) + HttpOnly/SameSite-Cookies + zeitkonstanter Vergleich, Race Conditions (gleichzeitige Anfragen), keine unbestätigten E-Mails
+verknüpfen, keine verwaisten DNS-Ziele, SSRF (Nutzer-URLs nicht auf LAN/localhost), Path Traversal/ZIP-Slip, Links nie aus Host-Header,
+keine Stacktraces/Interna an den Client, Clickjacking-Schutz (frame-ancestors), keine offenen Redirects, gleiche Fehlermeldung egal ob
+Benutzer existiert. Dazu: keine Shell mit Nutzertext, CSRF-Schutz, keine Secrets im Repo.
+
 ## Zweck
 
 Auswertung der sonnenBatterie-Exporte → Dashboard + PDF für Steuerberater/Finanzamt. Kernfall: PV-Anlage ca. 2015/2016 mit
@@ -51,6 +61,10 @@ Tageswerte in Wh, 353 Tage; Lücke 25.05.–05.06.2025 (12 Tage, wird geschätzt
   `sonnen-csv-studio-*.zip`, Unraid-Vorlage. PV-Reiter heißen jetzt PV-Übersicht/PV-Umsatzsteuer/PV-Daten (Platz für weitere Bereiche).
 - 1.4.1 (17.10.2026): Umbenennung zurückgenommen (Wunsch Kunde „wie vorher“) – heißt wieder **Sonnen-CSV-Studio**, Reiter wieder
   Übersicht/Umsatzsteuer/Daten.
+- 1.4.2 (30.11.2026): Sicherheitsprüfung: Basic-Auth mit **Fehlversuchsbremse** (10 falsche Anmeldungen je IP → 15 Min. 429 mit `Retry-After`,
+  im Speicher; fehlender Authorization-Kopf zählt nicht), Benutzer- und Passwortvergleich immer beide zeitkonstant. Ohne `PASSWORD`: Warnung im Log
+  beim Start und gelber Hinweis in der Übersicht (`passwordSet` in `/api/state`), weiterhin ohne Anmeldung nutzbar. Getestet per curl (11. Versuch 429,
+  `/api/health` frei), `npm test` grün.
 - Bereich **Konten** (Lexware-Finanzmanager-Export → Schuldzinsen, Kontoführung Mietkonto, Kaltmiete 380 € + 150 € NK für Wohnung 2)
   wurde geplant; Kunde macht das am 17.10.2026 **separat** („wir lassen es so, wie es war“) – hier nicht bauen, außer er fragt erneut.
 - Offen/Ideen: Netze-BW-Gutschriften (tatsächliche Vergütung) erfassen, Teiltage optional schätzen, Vorjahresvergleich.

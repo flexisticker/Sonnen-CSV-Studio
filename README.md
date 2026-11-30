@@ -61,7 +61,7 @@ bei **WebUI** `http://[IP]:[PORT:8080]/` eintragen, bei **Icon URL**
 | Port | Host `8095` → Container `8080` |
 | Pfad `/data` | `/mnt/user/appdata/sonnen-csv-studio` (Einstellungen, eingelesene Werte, Archiv der Originale) |
 | Pfad `/import` | `/mnt/user/flexisticker/pv-eingang` (hierhin die sonnen-Exporte legen) |
-| Variable `PASSWORD` | optional: Passwort für die Anmeldung (Benutzer `admin`, änderbar mit `APP_USER`) |
+| Variable `PASSWORD` | empfohlen: Passwort für die Anmeldung (Benutzer `admin`, änderbar mit `APP_USER`); nach 10 Fehlversuchen ist die IP 15 Minuten gesperrt. Ohne Passwort warnt die Oberfläche. |
 | Variable `TZ` | `Europe/Berlin` (Standard) |
 | Variable `BACKUP_DIR` | optional, Standard `/import/sicherung` (liegt damit auf dem Array und ist im Explorer sichtbar) |
 

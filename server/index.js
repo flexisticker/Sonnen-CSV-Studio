@@ -38,12 +38,39 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(x, y)
 }
 
+// true = ok, false = falsche Angaben, null = keine Angaben (Browser fragt erst nach, zählt nicht als Fehlversuch)
 function authorized(req) {
   if (!PASSWORD) return true
-  const m = String(req.headers.authorization || '').match(/^Basic (.+)$/)
-  if (!m) return false
+  const m = String(req.headers.authorization || '').match(/^Basic (.+)$/i)
+  if (!m) return null
   const [u, ...p] = Buffer.from(m[1], 'base64').toString('utf8').split(':')
-  return safeEqual(u, USER) && safeEqual(p.join(':'), PASSWORD)
+  // beide Vergleiche immer ausführen (keine Zeitunterschiede je nach Benutzername)
+  const okUser = safeEqual(u, USER)
+  const okPw = safeEqual(p.join(':'), PASSWORD)
+  return okUser && okPw
+}
+
+// Fehlversuchsbremse je IP (im Speicher): 10 falsche Anmeldungen → 15 Minuten gesperrt.
+const MAX_FAILS = 10
+const LOCK_MS = 15 * 60 * 1000
+const fails = new Map()
+function lockedFor(ip) {
+  const f = fails.get(ip)
+  if (!f || !f.until) return 0
+  if (f.until > Date.now()) return f.until - Date.now()
+  fails.delete(ip)
+  return 0
+}
+function failed(ip) {
+  const f = fails.get(ip) || { n: 0, until: 0 }
+  f.n += 1
+  if (f.n >= MAX_FAILS) {
+    f.n = 0
+    f.until = Date.now() + LOCK_MS
+    console.warn(`Anmeldung: ${MAX_FAILS} Fehlversuche von ${ip} – 15 Minuten gesperrt`)
+  }
+  fails.set(ip, f)
+  if (fails.size > 10000) fails.delete(fails.keys().next().value)
 }
 
 function readBody(req, limit) {
@@ -120,6 +147,7 @@ async function api(req, res, url) {
     const slim = a.days.map((d) => (d.future || d.gap || d.missing ? { date: d.date, none: true } : { date: d.date, p: d.p, c: d.c, f: d.f, g: d.g, ev: d.ev, est: !!d.est, partial: !!d.partial, gridCharge: !!d.gridCharge }))
     return send(res, 200, {
       version: { version: VERSION, build: BUILD, commit: COMMIT },
+      passwordSet: !!PASSWORD,
       settings: s,
       years,
       dataYears,
@@ -216,9 +244,20 @@ const server = http.createServer(async (req, res) => {
   headers(res)
   let url
   try { url = new URL(req.url, 'http://localhost') } catch { return fail(res, 400, 'Ungültige Adresse.') }
-  if (url.pathname !== '/api/health' && !authorized(req)) {
-    res.setHeader('WWW-Authenticate', 'Basic realm="Sonnen-CSV-Studio", charset="UTF-8"')
-    return fail(res, 401, 'Anmeldung erforderlich.')
+  if (url.pathname !== '/api/health' && PASSWORD) {
+    const ip = req.socket.remoteAddress || '?'
+    const wait = lockedFor(ip)
+    if (wait) {
+      res.setHeader('Retry-After', String(Math.ceil(wait / 1000)))
+      return fail(res, 429, 'Zu viele Fehlversuche – bitte in 15 Minuten erneut versuchen.')
+    }
+    const ok = authorized(req)
+    if (!ok) {
+      if (ok === false) failed(ip)
+      res.setHeader('WWW-Authenticate', 'Basic realm="Sonnen-CSV-Studio", charset="UTF-8"')
+      return fail(res, 401, 'Anmeldung erforderlich.')
+    }
+    fails.delete(ip)
   }
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url)
@@ -233,6 +272,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Sonnen-CSV-Studio ${VERSION} auf Port ${PORT} · Daten ${DATA_DIR} · Eingang ${IMPORT_DIR} · Sicherung ${BACKUP_DIR}${PASSWORD ? ' · Passwortschutz an' : ''}`)
+  if (!PASSWORD) console.warn('Warnung: kein Passwort gesetzt (Umgebungsvariable PASSWORD) – jedes Gerät im Heimnetz kann die Steuerdaten sehen und ändern.')
   startWatch(Number(process.env.SCAN_SECONDS || 15) * 1000, () => autoBackup({ force: true }))
   startBackups()
 })

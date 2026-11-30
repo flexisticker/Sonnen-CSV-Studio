@@ -75,6 +75,7 @@ function renderWarnings() {
   if (!s.files.length) out.push(`<div class="alert info">Noch keine Daten. Oben auf <b>Datei hochladen</b> klicken, die Datei einfach ins Fenster ziehen oder den sonnen-Export in den Eingangsordner legen.</div>`)
   if (s.settings.plant.taxSelfUse && !s.settings.prices.length) out.push(`<div class="alert error">Kein Strompreis eingetragen – ohne Preis gibt es keine Bemessungsgrundlage. <a href="#" data-go="settings">Einstellungen öffnen</a></div>`)
   for (const w of s.warnings) out.push(`<div class="alert ${w.level}">${esc(w.text)}</div>`)
+  if (s.passwordSet === false) out.push(`<div class="alert warn">Kein Passwort gesetzt: Jedes Gerät im Heimnetz kann diese Daten sehen und ändern. In Unraid beim Container die Variable <b>PASSWORD</b> setzen (Benutzer <b>admin</b>).</div>`)
   $('#warnings').innerHTML = out.join('')
   $$('#warnings [data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showTab(a.dataset.go) }))
 }

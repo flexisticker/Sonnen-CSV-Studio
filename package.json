@@ -1,6 +1,6 @@
 {
   "name": "sonnen-csv-studio",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Auswertung der sonnen-Speicher-Exporte (CSV/XLSX): Dashboard, Umsatzsteuer auf den Eigenverbrauch, PDF-Berichte für Steuerberater und Finanzamt",
   "private": true,
   "type": "module",

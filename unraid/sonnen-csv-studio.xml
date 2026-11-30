@@ -14,6 +14,6 @@
   <Config Name="WebUI-Port" Target="8080" Default="8095" Mode="tcp" Description="Port der Weboberfläche" Type="Port" Display="always" Required="true" Mask="false">8095</Config>
   <Config Name="Daten" Target="/data" Default="/mnt/user/appdata/sonnen-csv-studio" Mode="rw" Description="Einstellungen, eingelesene Werte, Archiv der Originaldateien" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/sonnen-csv-studio</Config>
   <Config Name="Eingangsordner" Target="/import" Default="/mnt/user/flexisticker/pv-eingang" Mode="rw" Description="sonnen-Exporte hier ablegen; Sicherungen landen in /import/sicherung" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/flexisticker/pv-eingang</Config>
-  <Config Name="Passwort" Target="PASSWORD" Default="" Mode="" Description="optional: Passwort für die Anmeldung (Benutzer admin)" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Passwort" Target="PASSWORD" Default="" Mode="" Description="empfohlen: Passwort für die Anmeldung (Benutzer admin). Leer = ohne Anmeldung, nach 10 Fehlversuchen 15 Min. Sperre je IP" Type="Variable" Display="always" Required="false" Mask="true"></Config>
   <Config Name="Zeitzone" Target="TZ" Default="Europe/Berlin" Mode="" Description="Zeitzone" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Berlin</Config>
 </Container>
